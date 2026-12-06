@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="祁长睿，上海大学网络与信息安全专业硕士研究生。项目包括续页阅读问答、表见跨表分析、实验室 GPU 预约系统与苏东沿海风场预报订正。">
+  <meta name="description" content="祁长睿，上海大学网络与信息安全专业硕士研究生。项目包括长篇文档防剧透问答 Agent、跨表指标分析与溯源 Agent、实验室 GPU 时段预约系统与基于 U-Net 的苏东沿海风场预报订正。">
   <title>祁长睿 | 个人主页</title>
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -44,34 +44,39 @@
       <section id="about">
         <h2>个人简介</h2>
         <p>现为上海大学网络与信息安全专业硕士研究生，本科毕业于南京信息工程大学计算机科学与技术专业。</p>
-        <p>我的研究兴趣包括计算机视觉与机器学习，尤其关注人脸图像的隐私保护。近期开发了面向长篇阅读的问答系统、可追溯原始记录的跨表分析工具，以及实验室 GPU 时段预约系统。</p>
+        <p>我的研究兴趣包括计算机视觉与机器学习，尤其关注人脸图像的隐私保护。近期开发了长篇文档防剧透问答 Agent、跨表指标分析与溯源 Agent，以及实验室 GPU 时段预约系统。</p>
       </section>
       <section id="work">
         <h2>项目经历</h2>
         <article>
-          <h3><a href="https://github.com/YCQICR/xudu-reader">续页 · 基于阅读进度的防剧透问答 Agent</a></h3>
-          <p>用 PyMuPDF 提取原句、页码和行坐标，在 SQLite 中保存原文与书签。在 RAG 问答流程中，DeepSeek 通过 Function Calling 选择关键词检索或相邻句查询工具并给出参数。后端执行查询，将可读范围限定在书签以内。系统校验引用编号，再由模型核验原文是否支持回答。读者可点击引文查看 PDF 原页。</p>
-          <p>针对持续追踪的问题，系统随阅读进度更新证据，回退书签时显示对应的历史版本。保存回答前再次检查书签版本，避免写入过期答案。项目通过 67 项离线测试，并用 321 页英文版《傲慢与偏见》验证跨章追问、引文定位与书签回退。</p>
+          <h3><a href="https://github.com/YCQICR/xudu-reader">长篇文档防剧透问答 Agent</a></h3>
+          <p>用 PyMuPDF 提取 PDF 原句、页码和行坐标并存入 SQLite，支持标记已读末句、跨章追问和从引文跳转至原页。DeepSeek 通过 Function Calling 调用关键词检索或邻句查询工具。</p>
+          <p>默认以句级书签限定 RAG 检索范围。涉及后文时，后端按问答轮次和书签版本校验读者授权，仅对当前问题开放后文，保留原阅读进度。</p>
+          <p>后端校验引用编号，由模型核对原文能否支持结论，保存回答前再次核对书签版本。追踪卡随新增已读原文更新，书签回退时恢复该进度下的回答与引文。</p>
           <figure>
-            <video controls playsinline preload="metadata" poster="./assets/pride-and-prejudice.jpg" aria-label="续页《傲慢与偏见》实机演示"><source src="./assets/pride-and-prejudice.mp4" type="video/mp4"><a href="./assets/pride-and-prejudice.mp4">打开演示视频</a></video>
-            <figcaption>《傲慢与偏见》实机演示 · 87 秒</figcaption>
+            <video controls playsinline preload="metadata" poster="./assets/pride-and-prejudice.jpg" aria-label="长篇文档防剧透问答 Agent 实机演示"><source src="./assets/pride-and-prejudice.mp4" type="video/mp4"><a href="./assets/pride-and-prejudice.mp4">打开演示视频</a></video>
+            <figcaption>实机演示 · 87 秒</figcaption>
           </figure>
           <p class="resources"><a href="https://github.com/YCQICR/xudu-reader">GitHub 仓库</a><a href="https://github.com/YCQICR/xudu-reader/blob/main/docs/walkthrough.md">样书试读指南</a></p>
         </article>
         <article>
-          <h3>表见 · 可追溯的跨表分析 Agent</h3>
-          <p>用 LangChain 为 DeepSeek 绑定数据工具，通过 MCP 读取表结构与指标定义。比较活动参与情况时，按到场人数与按到场率排序可能得出不同结论。系统用 LangGraph 暂停分析，待用户确认统计口径后，从 SQLite 检查点恢复执行。</p>
-          <p>用 Pydantic 校验分析计划，由 DuckDB 关联报名表和签到表、去重并计算指标。每场活动的到场率都保留分子和分母对应的原表行，便于复核。项目通过 56 项 Python 测试，并在 5 个合成数据场景中调用真实模型，核对分组结果和引用记录。</p>
+          <h3>跨表指标分析与溯源 Agent</h3>
+          <p>支持用自然语言查询 CSV 和多工作表 Excel。通过 LangChain 绑定 MCP 数据工具，用 BM25 和字符三元组匹配团队自定义指标，按检索到的指标定义生成分析计划。</p>
+          <p>统计口径有歧义时，LangGraph 暂停任务，待用户确认后从 SQLite 检查点恢复。后续追问复用上一轮分析计划，用户可调整口径并对照两轮结果。</p>
+          <p>用 Pydantic 校验分析计划，由 DuckDB 执行双表关联、去重和分组聚合。发布图表前按来源行复算指标，用户可从图表回查文件、工作表及原始行，核对比率的分子和分母。</p>
         </article>
         <article>
           <h3>实验室 GPU 时段预约系统</h3>
-          <p>用 FastAPI 提供单卡与多卡预约接口。PostgreSQL 的部分唯一索引限制同一 GPU 在同一时段只能有一笔有效预约。多卡请求在同一事务中提交，任一卡发生冲突时整单回滚。</p>
-          <p>用 Redis 按设备和日期缓存空闲时段，预约变更后使对应缓存失效。本地连续执行 10 次相同查询，仅访问数据库 1 次。预约变更和待发通知在同一事务中写入，再由 RabbitMQ 异步投递。消息队列恢复后，消费者按事件编号去重，重复投递仅生成一条通知。</p>
+          <p>用 FastAPI 实现空闲时段查询、单卡及多卡预约、整单取消。PostgreSQL 通过部分唯一索引防止同一 GPU 在同一时段被重复预约，多卡预约在同一事务内提交，任一卡冲突则整单回滚。</p>
+          <p>以请求编号作为幂等键，提交超时后凭原编号重试，校验账号和预约参数后返回原订单，避免重复下单。</p>
+          <p>用 Redis 按设备和日期缓存空闲时段，预约变更时使缓存失效，缓存故障时回源 PostgreSQL。</p>
+          <p>采用事务发件箱，在同一事务内写入预约变更和待发事件，通过 RabbitMQ 异步投递站内信。消息服务中断时仍可预约，恢复后补发通知，消费端按事件编号去重。</p>
         </article>
         <article>
           <h3>基于 U-Net 的苏东沿海风场预报订正</h3>
           <p class="meta">大学生创新创业训练计划项目</p>
-          <p>我负责清洗和归一化欧洲中期天气预报中心（ECMWF）的十米风速、风向数据，提取时空特征，并使用 PyTorch 搭建和训练 U-Net。实验按 1 至 7 天的预报时效分别比较 U-Net 与 ULR、DAM、QM 三种方法，U-Net 在本次实验的各预报时效上均取得最佳订正效果。</p>
+          <p>负责清洗和归一化 ECMWF 十米风速、风向数据，提取时空特征构建训练集。用 PyTorch 搭建并调优 U-Net，通过跳跃连接融合不同尺度的特征，输出订正后的沿海风场。</p>
+          <p>按 1–7 天预报时效分别对比 U-Net、ULR、DAM 和 QM，并用误差分解分析偏差来源。U-Net 在本次试验的每个预报时效上均取得最佳订正效果。</p>
         </article>
       </section>
       <section id="skills">
