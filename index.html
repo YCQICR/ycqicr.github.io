@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="祁长睿，上海大学网络与信息安全专业硕士研究生。研究兴趣包括计算机视觉与机器学习，项目涵盖长文档问答、人脸识别与风场预报订正。">
+  <meta name="description" content="祁长睿，上海大学网络与信息安全专业硕士研究生。项目包括续页阅读问答、表见跨表分析、实验室 GPU 预约后端与苏东沿海风场预报订正。">
   <title>祁长睿 | 个人主页</title>
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -13,6 +13,7 @@
     <nav class="wrap" aria-label="主导航">
       <a class="home" href="#main">个人主页</a>
       <a href="#about">个人简介</a><a href="#work">项目经历</a>
+      <a href="#skills">专业技能</a>
       <a href="#resume">教育经历</a><a href="#honors">荣誉与经历</a>
     </nav>
   </header>
@@ -43,15 +44,14 @@
       <section id="about">
         <h2>个人简介</h2>
         <p>现为上海大学网络与信息安全专业硕士研究生，本科毕业于南京信息工程大学计算机科学与技术专业。</p>
-        <p>我的研究兴趣包括计算机视觉与机器学习，尤其关注人脸图像的隐私保护。近期的项目工作涉及长文档问答，重点是如何限定模型可使用的文本范围，并验证回答是否有原文依据。</p>
+        <p>我的研究兴趣包括计算机视觉与机器学习，尤其关注人脸图像的隐私保护。近期开发了面向长篇阅读的问答系统、可追溯原始记录的跨表分析工具，以及实验室 GPU 时段预约后端。</p>
       </section>
       <section id="work">
         <h2>项目经历</h2>
         <article>
-          <h3><a href="https://github.com/YCQICR/xudu-reader">续页 · 防剧透阅读助手</a></h3>
-          <p class="meta">个人项目 · React、TypeScript、FastAPI、SQLite</p>
-          <p>针对长篇叙事文本问答可能泄露后续情节的问题，设计并实现了基于阅读进度的问答系统。系统以读者标记的句子为检索边界，在已读文本中检索证据，生成回答后核验引文，并将引文定位至 PDF 原页。</p>
-          <p>对于持续追踪的问题，系统根据新增的已读段落更新答案并保存历史版本。读者回退书签后，系统展示与该进度对应的版本。</p>
+          <h3><a href="https://github.com/YCQICR/xudu-reader">续页 · 基于阅读进度的防剧透问答 Agent</a></h3>
+          <p>用 PyMuPDF 提取原句、页码和行坐标，在 SQLite 中保存原文与书签。在 RAG 问答流程中，DeepSeek 按需调用关键词检索或相邻句查询工具，后端将可读范围限定在书签以内。系统校验引用编号，再由模型核验原文是否支持回答。读者可点击引文查看 PDF 原页。</p>
+          <p>针对持续追踪的问题，系统随阅读进度更新证据，回退书签时显示对应的历史版本。保存回答前再次检查书签版本，避免写入过期答案。项目通过 67 项离线测试，并用 321 页英文版《傲慢与偏见》验证跨章追问、引文定位与书签回退。</p>
           <figure>
             <video controls playsinline preload="metadata" poster="./assets/pride-and-prejudice.jpg" aria-label="续页《傲慢与偏见》实机演示"><source src="./assets/pride-and-prejudice.mp4" type="video/mp4"><a href="./assets/pride-and-prejudice.mp4">打开演示视频</a></video>
             <figcaption>《傲慢与偏见》实机演示 · 87 秒</figcaption>
@@ -59,15 +59,29 @@
           <p class="resources"><a href="https://github.com/YCQICR/xudu-reader">GitHub 仓库</a><a href="https://github.com/YCQICR/xudu-reader/blob/main/docs/walkthrough.md">样书试读指南</a></p>
         </article>
         <article>
-          <h3>人脸识别考勤系统</h3>
-          <p class="meta">本科毕业设计 · PyQt5、YOLOv8n-face、SQLite</p>
-          <p>独立设计并实现基于人脸识别的桌面考勤系统。系统采用 YOLOv8n-face 检测人脸，结合 face_recognition 完成身份识别，并将考勤记录存入 SQLite。通过设置同一人员连续签到的最小时间间隔，抑制重复记录。系统支持按角色管理权限、人工补录及考勤报表导出。</p>
+          <h3>表见 · 可追溯的跨表分析 Agent</h3>
+          <p>用 LangChain 为 DeepSeek 绑定数据工具，通过 MCP 读取表结构与指标定义。比较活动参与情况时，按到场人数与按到场率排序可能得出不同结论。系统用 LangGraph 暂停分析，待用户确认统计口径后，从 SQLite 检查点恢复执行。</p>
+          <p>用 Pydantic 校验分析计划，由 DuckDB 关联报名表和签到表、去重并计算指标。每场活动的到场率都保留分子和分母对应的原表行，便于复核。项目通过 56 项 Python 测试，并在 5 个合成数据场景中调用真实模型，核对分组结果和引用记录。</p>
         </article>
         <article>
-          <h3>苏东沿海风场预报订正</h3>
-          <p class="meta">大学生创新训练项目 · Python、PyTorch、U-Net</p>
-          <p>基于欧洲中期天气预报中心（ECMWF）的十米风预报数据，比较 ULR、DAM、QM 和 U-Net 四种方法在江苏东部沿海地区的预报订正效果，预报时效为 1 至 7 天。我负责风速与风向数据的清洗、归一化和时空特征提取，并使用 PyTorch 实现和训练 U-Net 模型。</p>
+          <h3>实验室 GPU 时段预约后端</h3>
+          <p>用 FastAPI 提供单卡与多卡预约接口。PostgreSQL 的部分唯一索引限制同一 GPU 在同一时段只能有一笔有效预约。多卡请求在同一事务中提交，任一卡发生冲突时整单回滚。</p>
+          <p>用 Redis 按设备和日期缓存空闲时段，预约变更后使对应缓存失效。本地连续执行 10 次相同查询，仅访问数据库 1 次。预约变更和待发通知在同一事务中写入，再由 RabbitMQ 异步投递。消息队列恢复后，消费者按事件编号去重，重复投递仅生成一条通知。</p>
         </article>
+        <article>
+          <h3>基于 U-Net 的苏东沿海风场预报订正</h3>
+          <p class="meta">大学生创新创业训练计划项目</p>
+          <p>我负责清洗和归一化欧洲中期天气预报中心（ECMWF）的十米风速、风向数据，提取时空特征，并使用 PyTorch 搭建和训练 U-Net。实验按 1 至 7 天的预报时效分别比较 U-Net 与 ULR、DAM、QM 三种方法，U-Net 在本次实验的各预报时效上均取得最佳订正效果。</p>
+        </article>
+      </section>
+      <section id="skills">
+        <h2>专业技能</h2>
+        <dl class="education">
+          <dt>编程语言</dt><dd>Python、C++</dd>
+          <dt>Agent 开发</dt><dd>RAG、引文核验、LangChain 工具绑定、LangGraph 工作流编排、MCP 工具调用</dd>
+          <dt>后端开发</dt><dd>FastAPI、SQL、PostgreSQL、Redis、RabbitMQ、Docker Compose</dd>
+          <dt>大模型基础</dt><dd>了解 Transformer 架构、自注意力机制、位置编码及大语言模型的自回归生成原理。</dd>
+        </dl>
       </section>
       <section id="resume">
         <h2>教育经历</h2>
